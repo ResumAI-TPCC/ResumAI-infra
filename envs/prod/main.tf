@@ -80,14 +80,20 @@ module "backend" {
   container_name       = "backend-prod-1"
   service_account_name = local.cloud_run_runtime_sa
   ingress              = "all"
-  max_scale            = "10"
+  max_scale            = "1"
   port                 = 8000
 
-  # Kept in sync with the live service so a disaster-recovery recreate does not
-  # drop the warm instance. Day-to-day this is a no-op: the module ignores
-  # changes to `template`, so CD remains the owner of the running revision.
+  # Recovery policy: allow idle scale-to-zero but keep CPU for the async queue.
+  # Application CD owns live annotations and revisions (ignored by this module).
+  metadata_annotations = {
+    "run.googleapis.com/scalingMode" = "automatic"
+    "run.googleapis.com/minScale"    = "0"
+    "run.googleapis.com/maxScale"    = "1"
+  }
+
   template_annotations = {
-    "autoscaling.knative.dev/minScale" = "1"
+    "autoscaling.knative.dev/minScale"  = "0"
+    "run.googleapis.com/cpu-throttling" = "false"
   }
 
   environment_variables = {

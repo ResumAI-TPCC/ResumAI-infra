@@ -25,6 +25,25 @@ been verified as stale.
 6. Cloud SQL modules enforce deletion protection and `prevent_destroy`.
 7. Do not enable or create Cloud SQL/Cloud Tasks solely because modules exist.
 
+## Cloud Run with the Existing Async Queue
+
+Production and QA retain the `202`/job-polling API and in-memory background queue.
+Their recovery policy uses automatic scaling, service and revision minima of
+zero, and maxima of one. Keep `run.googleapis.com/cpu-throttling=false`
+(`--no-cpu-throttling`) so background processing has CPU after an HTTP response.
+
+The module ignores changes to service annotations and the revision template.
+Updating this Terraform configuration therefore does not change an existing
+service's live billing or scaling settings; deploy through application CD and
+verify both services and any older tagged revisions afterward.
+
+Zero minimum instances permits idle instances to scale down; it does not make
+the queue durable. Scaling down, restarting, or redeploying can lose pending
+jobs and cached results. Let accepted jobs finish before a planned deployment.
+CPU remains billable while an instance exists, so savings depend on actual
+traffic and instance lifetime; verify billing after rollout rather than assuming
+a fixed monthly saving.
+
 ## Validation
 
 ```powershell
