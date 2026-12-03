@@ -96,8 +96,20 @@ module "backend" {
   container_name       = "backend-test-1"
   service_account_name = local.cloud_run_runtime_sa
   ingress              = "all"
-  max_scale            = "3"
+  max_scale            = "1"
   port                 = 8000
+
+  # Recovery policy for the existing async queue; application CD owns live settings.
+  metadata_annotations = {
+    "run.googleapis.com/scalingMode" = "automatic"
+    "run.googleapis.com/minScale"    = "0"
+    "run.googleapis.com/maxScale"    = "1"
+  }
+
+  template_annotations = {
+    "autoscaling.knative.dev/minScale"  = "0"
+    "run.googleapis.com/cpu-throttling" = "false"
+  }
 
   environment_variables = {
     ALLOWED_ORIGINS   = "https://resumai-platform.web.app"
