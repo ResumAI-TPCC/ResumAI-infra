@@ -96,17 +96,30 @@ module "backend" {
   container_name       = "backend-test-1"
   service_account_name = local.cloud_run_runtime_sa
   ingress              = "all"
-  max_scale            = "3"
+  max_scale            = "1"
   port                 = 8000
 
+  # Application CD owns live revisions; these are recovery settings only.
+  metadata_annotations = {
+    "run.googleapis.com/scalingMode" = "automatic"
+    "run.googleapis.com/minScale"    = "0"
+    "run.googleapis.com/maxScale"    = "1"
+  }
+
+  template_annotations = {
+    "autoscaling.knative.dev/minScale"  = "0"
+    "run.googleapis.com/cpu-throttling" = "true"
+  }
+
   environment_variables = {
-    ALLOWED_ORIGINS   = "https://resumai-platform.web.app"
-    APP_VERSION       = "QA"
-    GCP_PROJECT_ID    = var.project_id
-    GCS_BUCKET_NAME   = module.resumes_bucket.name
-    GCS_OBJECT_PREFIX = "resumes"
-    GEMINI_MODEL      = "gemini-3-flash-preview"
-    LLM_PROVIDER      = "gemini"
+    ALLOWED_ORIGINS             = "https://resumai-platform.web.app"
+    APP_VERSION                 = "QA"
+    GCP_PROJECT_ID              = var.project_id
+    GCS_BUCKET_NAME             = module.resumes_bucket.name
+    GCS_OBJECT_PREFIX           = "resumes"
+    GEMINI_MODEL                = "gemini-3-flash-preview"
+    LLM_PROVIDER                = "gemini"
+    LLM_REQUEST_TIMEOUT_SECONDS = "50"
   }
 
   secret_environment_variables = {

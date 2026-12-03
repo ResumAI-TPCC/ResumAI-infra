@@ -2,6 +2,11 @@
 
 Inventory captured from project `resumai-platform` in region `asia-southeast1`.
 
+This inventory records the captured baseline, not a live verification. The
+target scaling and billing settings for the request-bound analysis release are
+documented in the [rollout runbook](runbook-request-based-billing.md); changing
+Terraform recovery settings alone does not apply them to the running service.
+
 ## Cloud Run
 
 | Resource | Value |

@@ -80,24 +80,32 @@ module "backend" {
   container_name       = "backend-prod-1"
   service_account_name = local.cloud_run_runtime_sa
   ingress              = "all"
-  max_scale            = "10"
+  max_scale            = "1"
   port                 = 8000
 
-  # Kept in sync with the live service so a disaster-recovery recreate does not
-  # drop the warm instance. Day-to-day this is a no-op: the module ignores
-  # changes to `template`, so CD remains the owner of the running revision.
+  # Recovery settings for request-bound analysis. Application CD must deploy a
+  # compatible image to change the live service: metadata annotations and the
+  # revision template are ignored by this module after creation.
+  metadata_annotations = {
+    "run.googleapis.com/scalingMode" = "automatic"
+    "run.googleapis.com/minScale"    = "0"
+    "run.googleapis.com/maxScale"    = "1"
+  }
+
   template_annotations = {
-    "autoscaling.knative.dev/minScale" = "1"
+    "autoscaling.knative.dev/minScale"  = "0"
+    "run.googleapis.com/cpu-throttling" = "true"
   }
 
   environment_variables = {
-    ALLOWED_ORIGINS   = "https://resumai-application.web.app"
-    APP_VERSION       = "1.0.0"
-    GCP_PROJECT_ID    = var.project_id
-    GCS_BUCKET_NAME   = module.resumes_bucket.name
-    GCS_OBJECT_PREFIX = "resumes"
-    GEMINI_MODEL      = "gemini-3-flash-preview"
-    LLM_PROVIDER      = "gemini"
+    ALLOWED_ORIGINS             = "https://resumai-application.web.app"
+    APP_VERSION                 = "1.0.0"
+    GCP_PROJECT_ID              = var.project_id
+    GCS_BUCKET_NAME             = module.resumes_bucket.name
+    GCS_OBJECT_PREFIX           = "resumes"
+    GEMINI_MODEL                = "gemini-3-flash-preview"
+    LLM_PROVIDER                = "gemini"
+    LLM_REQUEST_TIMEOUT_SECONDS = "240"
   }
 
   secret_environment_variables = {

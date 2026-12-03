@@ -19,7 +19,11 @@ been verified as stale.
 2. Initialize the target environment against its existing GCS backend.
 3. Review a refresh-only plan before any normal plan.
 4. Cloud Run modules contain recovery configuration, while application CD owns
-   live revisions and traffic.
+   live revisions and traffic. The recovery annotations now expect request-bound
+   analysis. The image references in the environment stacks are historical:
+   select a verified compatible release image before recreating a service, or
+   complete application CD before sending it user traffic. Follow the
+   [request-based billing runbook](runbook-request-based-billing.md).
 5. Restore Secret Manager containers and IAM without storing secret versions in
    Terraform; secret payload recovery follows the separate secrets procedure.
 6. Cloud SQL modules enforce deletion protection and `prevent_destroy`.
